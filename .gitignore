@@ -1,4 +1,7 @@
-
+# Credentials & config
+.env
+.env.*
+!.env.example
 
 # Dépendances
 vendor/
