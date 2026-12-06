@@ -1,0 +1,89 @@
+name: 🔄 Rollback Bammite Pass
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: 'Sélectionnez la version à restaurer :'
+        required: true
+        default: 'HEAD~1 (Version précédente immédiate - N-1)'
+        type: choice
+        options:
+          - 'HEAD~1 (Version précédente immédiate - N-1)'
+          - 'HEAD~2 (Avant-dernière version - N-2)'
+          - 'HEAD~3 (Version antérieure - N-3)'
+          - 'custom (Commit SHA ou Tag spécifique)'
+      custom_ref:
+        description: 'Si "custom" sélectionné ci-dessus, saisissez le Commit SHA ou le Tag :'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  rollback-deploy:
+    name: ⏪ Restauration vers le serveur (/pass/)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Récupération de l'historique complet
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🎯 Résolution de la version cible
+        id: resolve
+        run: |
+          CHOICE="${{ github.event.inputs.target_version }}"
+          CUSTOM="${{ github.event.inputs.custom_ref }}"
+
+          if [[ "$CHOICE" =~ "HEAD~1" ]]; then
+            TARGET_SHA=$(git rev-parse HEAD~1)
+          elif [[ "$CHOICE" =~ "HEAD~2" ]]; then
+            TARGET_SHA=$(git rev-parse HEAD~2)
+          elif [[ "$CHOICE" =~ "HEAD~3" ]]; then
+            TARGET_SHA=$(git rev-parse HEAD~3)
+          elif [ -n "$CUSTOM" ]; then
+            TARGET_SHA=$(git rev-parse "$CUSTOM")
+          else
+            echo "::error::Veuillez renseigner un Commit SHA ou Tag dans le champ custom_ref."
+            exit 1
+          fi
+
+          echo "target_sha=$TARGET_SHA" >> $GITHUB_OUTPUT
+          git checkout $TARGET_SHA
+
+          echo "======================================================="
+          echo " Restauration active vers le commit :"
+          git log -1 --pretty=format:"Commit  : %H%nAuteur  : %an <%ae>%nDate    : %cd%nMessage : %s"
+          echo "======================================================="
+
+      - name: 📤 Déploiement de la version restaurée vers FTP (/pass/)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER || 'ftp://147.79.103.151' }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_DESTINATION || '/pass/' }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
+          security: loose
+          port: ${{ secrets.FTP_PORT || 21 }}
+          dry-run: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github*
+            **/.github*/**
+            **/.env*
+            **/*.sql
+            **/*.zip
+            **/*.log
+            **/*.txt
+            **/logs/**
+            storage/logs/**
+            uploads/**
+            **/node_modules/**
+            **/tests/**
+            test/**
+            .DS_Store
+            README*.md
+            .vscode/**

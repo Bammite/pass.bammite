@@ -1,0 +1,27 @@
+# Credentials & config
+.env
+.env.*
+!.env.example
+
+# Dépendances
+vendor/
+node_modules/
+
+# Données SQL brutes
+sql/
+*.sql
+
+# Fichiers de log et debug
+storage/logs/*
+!storage/logs/.gitkeep
+*.log
+*.txt
+
+# Uploads utilisateurs (images, pdf, tableaux)
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+
+# Système & éditeurs
+.DS_Store
+.vscode/

@@ -1,0 +1,50 @@
+name: Déploiement Automatique Bammite Pass
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch: # Permet de déclencher le déploiement manuellement depuis GitHub
+
+jobs:
+  web-deploy:
+    name: 🚀 Déploiement FTP (pass.bammite -> /pass/)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Récupération du code source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # Synchronise uniquement les fichiers modifiés
+
+      - name: 📤 Synchronisation vers le serveur d'hébergement
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER || 'ftp://147.79.103.151' }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_DESTINATION || '/pass/' }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
+          security: loose
+          port: ${{ secrets.FTP_PORT || 21 }}
+          dry-run: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github*
+            **/.github*/**
+            **/.env*
+            **/*.sql
+            **/*.zip
+            **/*.log
+            **/*.txt
+            **/logs/**
+            storage/logs/**
+            uploads/**
+            **/node_modules/**
+            **/tests/**
+            test/**
+            .DS_Store
+            README*.md
+            .vscode/**

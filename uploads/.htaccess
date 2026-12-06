@@ -1,0 +1,5 @@
+# Interdire l'exécution de scripts dans le dossier uploads
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|php8|phps|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI

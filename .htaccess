@@ -1,0 +1,37 @@
+# ═══════════════════════════════════════════════════════════════
+#  PassBammite — .htaccess Racine
+# ═══════════════════════════════════════════════════════════════
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+    RewriteCond %{HTTP:X-API-KEY} ^(.*)$
+    RewriteRule .* - [E=HTTP_X_API_KEY:%1]
+</IfModule>
+
+# Bloquer les fichiers sensibles
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(log|sql|sh|bak|old|swp|orig|tmp)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(\.(git|gitignore|gitattributes|vscode|DS_Store)|composer\.(json|lock)|package\.json)$">
+    Require all denied
+</FilesMatch>
+
+# Bloquer l'accès direct aux dossiers internes
+<IfModule mod_rewrite.c>
+    RewriteRule ^(sql|storage)/ - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always unset X-Powered-By
+    Header always unset Server
+</IfModule>
