@@ -22,7 +22,7 @@ if (is_readable($envFile)) {
             $trimmed = trim($line);
             if ($trimmed === '' || str_starts_with($trimmed, '#')) {
                 continue;
-            }
+            } 
             $pos = strpos($trimmed, '=');
             if ($pos === false) {
                 continue;
