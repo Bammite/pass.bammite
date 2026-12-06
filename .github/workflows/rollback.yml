@@ -60,13 +60,14 @@ jobs:
       - name: 📤 Déploiement de la version restaurée vers FTP (/pass/)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER || 'ftp://147.79.103.151' }}
-          username: ${{ secrets.FTP_USERNAME }}
+          server: ${{ secrets.FTP_SERVER || '147.79.103.151' }}
+          username: ${{ secrets.FTP_USERNAME || 'u263270964' }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ secrets.FTP_DESTINATION || '/pass/' }}
           protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
           security: loose
           port: ${{ secrets.FTP_PORT || 21 }}
+          timeout: 60000
           dry-run: false
           exclude: |
             **/.git*
