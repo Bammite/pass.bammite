@@ -133,8 +133,9 @@
           <thead>
             <tr>
               <th>ID / Date</th>
+              <th>UUID</th>
               <th>Type</th>
-              <th>File</th>
+              <th>queue_name</th>
               <th>Titre / Aperçu</th>
               <th>Statut</th>
               <th>Actions</th>
@@ -142,7 +143,7 @@
           </thead>
           <tbody id="queue-tbody">
             <tr>
-              <td colspan="6" class="empty-cell">Chargement de la file...</td>
+              <td colspan="7" class="empty-cell">Chargement de la file...</td>
             </tr>
           </tbody>
         </table>

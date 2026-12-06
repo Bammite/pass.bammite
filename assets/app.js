@@ -99,7 +99,7 @@
       tbody.innerHTML = '';
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 6;
+      td.colSpan = 7;
       td.className = 'empty-cell';
       td.textContent = err.message;
       tr.appendChild(td);
@@ -119,7 +119,7 @@
     if (!items.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 6;
+      td.colSpan = 7;
       td.className = 'empty-cell';
       td.textContent = 'Aucune instruction dans la file.';
       tr.appendChild(td);
@@ -135,12 +135,35 @@
       th.innerHTML = `#${item.id}<br><span class="hint">${escapeHtml(item.created_at || '')}</span>`;
       tr.appendChild(th);
 
+      const tdUuid = document.createElement('td');
+      const uuidCode = document.createElement('code');
+      uuidCode.className = 'uuid-code';
+      uuidCode.textContent = item.uuid;
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-secondary btn-xs';
+      copyBtn.textContent = 'Copier';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(item.uuid);
+          copyBtn.textContent = 'Copié';
+          setTimeout(() => { copyBtn.textContent = 'Copier'; }, 1200);
+        } catch (_) {}
+      });
+      tdUuid.append(uuidCode, ' ', copyBtn);
+      tr.appendChild(tdUuid);
+
       const tdType = document.createElement('td');
       tdType.textContent = item.type.toUpperCase();
       tr.appendChild(tdType);
 
       const tdQueue = document.createElement('td');
-      tdQueue.textContent = `${item.queue_name} (p:${item.priority})`;
+      const queueCode = document.createElement('code');
+      queueCode.textContent = item.queue_name;
+      const prioSpan = document.createElement('span');
+      prioSpan.className = 'hint';
+      prioSpan.textContent = ` (p:${item.priority})`;
+      tdQueue.append(queueCode, prioSpan);
       tr.appendChild(tdQueue);
 
       const tdPreview = document.createElement('td');
@@ -182,8 +205,8 @@
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn btn-danger btn-sm';
-      delBtn.textContent = 'Suppr.';
-      delBtn.addEventListener('click', () => deleteItem(item.uuid));
+      delBtn.textContent = 'Supprimer';
+      delBtn.addEventListener('click', () => deleteItem(item));
       actionsWrap.appendChild(delBtn);
 
       tdActions.appendChild(actionsWrap);
@@ -367,14 +390,16 @@
     }
   }
 
-  async function deleteItem(uuid) {
+  async function deleteItem(item) {
     try {
-      const res = await fetch(`api.php?action=delete&uuid=${encodeURIComponent(uuid)}`, {
-        method: 'DELETE',
-        headers: getHeaders()
+      const res = await fetch('api.php?action=delete', {
+        method: 'POST',
+        headers: { ...getHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uuid: item.uuid })
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Erreur.');
+      showStatus(`Instruction #${item.id} (${item.uuid}) supprimée.`);
       await loadQueue();
     } catch (err) {
       showStatus(err.message, true);

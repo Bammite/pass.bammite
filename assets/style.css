@@ -254,6 +254,17 @@ button:focus-visible,
   font-size: 0.85rem;
 }
 
+.btn-xs {
+  min-height: 28px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.75rem;
+}
+
+.uuid-code {
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
 .btn-primary {
   background: var(--primary);
   color: #fff;
@@ -416,11 +427,12 @@ tbody th {
   tbody th {
     background: #f6f8fa;
   }
-  td:nth-child(2)::before { content: "Type : "; font-weight: 600; }
-  td:nth-child(3)::before { content: "File : "; font-weight: 600; }
-  td:nth-child(4)::before { content: "Contenu : "; font-weight: 600; }
-  td:nth-child(5)::before { content: "Statut : "; font-weight: 600; }
-  td:nth-child(6)::before { content: "Actions : "; font-weight: 600; display: block; margin-bottom: 0.3rem; }
+  td:nth-child(2)::before { content: "UUID : "; font-weight: 600; }
+  td:nth-child(3)::before { content: "Type : "; font-weight: 600; }
+  td:nth-child(4)::before { content: "queue_name : "; font-weight: 600; }
+  td:nth-child(5)::before { content: "Contenu : "; font-weight: 600; }
+  td:nth-child(6)::before { content: "Statut : "; font-weight: 600; }
+  td:nth-child(7)::before { content: "Actions : "; font-weight: 600; display: block; margin-bottom: 0.3rem; }
 }
 
 /* API docs */

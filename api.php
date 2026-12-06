@@ -417,7 +417,12 @@ try {
                 $sql .= ' AND status = ?';
                 $params[] = $statusFilter;
             }
-            $sql .= ' ORDER BY CASE WHEN status = "pending" THEN 0 WHEN status = "processing" THEN 1 ELSE 2 END, priority DESC, id DESC LIMIT ' . $limit;
+            $sort = trim((string) ($_GET['sort'] ?? 'recent'));
+            if ($sort === 'queue') {
+                $sql .= ' ORDER BY CASE WHEN status = "pending" THEN 0 WHEN status = "processing" THEN 1 ELSE 2 END, priority DESC, id DESC LIMIT ' . $limit;
+            } else {
+                $sql .= ' ORDER BY id DESC LIMIT ' . $limit;
+            }
 
             $stmt = $connexion->prepare($sql);
             $stmt->execute($params);
