@@ -38,7 +38,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER || '147.79.103.151' }}
           username: ${{ secrets.FTP_USERNAME || 'u263270964' }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_DESTINATION || '/home/u263270964/domains/bammite.com/public_html/pass/' }}
+          server-dir: ${{ secrets.FTP_DESTINATION || '/domains/bammite.com/public_html/pass/' }}
           protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
           security: loose
           port: ${{ secrets.FTP_PORT || 21 }}
