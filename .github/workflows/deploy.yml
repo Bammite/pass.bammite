@@ -21,7 +21,7 @@ jobs:
       - name: 📤 Synchronisation vers le serveur d'hébergement
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER || 'ftp://147.79.103.151' }}
+          server: ${{ secrets.FTP_SERVER || '147.79.103.151' }}
           username: ${{ secrets.FTP_USERNAME || 'u263270964' }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ secrets.FTP_DESTINATION || '/pass/' }}
