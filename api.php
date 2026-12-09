@@ -20,6 +20,7 @@ ini_set('error_log', __DIR__ . '/storage/logs/php_errors.log');
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/connexion.php';
+require_once __DIR__ . '/data_formatter.php';
 
 // -----------------------------------------------------------------------------
 // CORS & En-têtes
@@ -230,6 +231,11 @@ function formatItem(array $row): array
             $row['metadata'] = $decoded;
         }
     }
+    $preferredFormat = is_array($row['metadata'] ?? null) ? ($row['metadata']['data_format'] ?? null) : null;
+    $parsed = detectAndParseContent((string) ($row['type'] ?? 'text'), $row['content'] ?? null, $preferredFormat);
+    $row['content_format'] = $parsed['content_format'];
+    $row['formatted_content'] = $parsed['formatted_content'];
+    $row['structured_data'] = $parsed['structured_data'];
     $row['download_url'] = !empty($row['file_path']) ? 'api.php?action=download&uuid=' . urlencode($row['uuid']) : null;
     return $row;
 }
@@ -295,20 +301,40 @@ try {
             $source = (($input['source'] ?? 'api') === 'gui') ? 'gui' : 'api';
 
             $content = $input['content'] ?? null;
+            if ($content === null && (isset($input['rows']) || isset($input['data']) || isset($input['columns']))) {
+                $payloadObj = [];
+                if (isset($input['columns'])) {
+                    $payloadObj['columns'] = $input['columns'];
+                }
+                if (isset($input['rows'])) {
+                    $payloadObj['rows'] = $input['rows'];
+                } elseif (isset($input['data'])) {
+                    $payloadObj['data'] = $input['data'];
+                }
+                $content = $payloadObj;
+            }
             if (is_array($content)) {
-                $content = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $content = json_encode($content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             }
 
-            $metadata = $input['metadata'] ?? null;
-            if (is_array($metadata)) {
-                $metadata = json_encode($metadata, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            } elseif (is_string($metadata) && trim($metadata) !== '') {
-                json_decode($metadata);
-                if (json_last_error() !== JSON_ERROR_NONE) {
+            $dataFormat = strtolower(trim((string) ($input['data_format'] ?? $input['format'] ?? 'auto')));
+            if (!in_array($dataFormat, ['auto', 'json', 'csv', 'tsv', 'sql_table', 'raw'], true)) {
+                $dataFormat = 'auto';
+            }
+
+            $metadataArr = [];
+            $metadataInput = $input['metadata'] ?? null;
+            if (is_array($metadataInput)) {
+                $metadataArr = $metadataInput;
+            } elseif (is_string($metadataInput) && trim($metadataInput) !== '') {
+                $decodedMeta = json_decode($metadataInput, true);
+                if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedMeta)) {
                     jsonResponse(['success' => false, 'message' => 'Le champ metadata doit être un JSON valide.'], 422);
                 }
-            } else {
-                $metadata = null;
+                $metadataArr = $decodedMeta;
+            }
+            if ($dataFormat !== 'auto' && !isset($metadataArr['data_format'])) {
+                $metadataArr['data_format'] = $dataFormat;
             }
 
             $uuid = generateUuidV4();
@@ -335,6 +361,22 @@ try {
             if (in_array($type, ['image', 'pdf'], true) && $fileMeta['file_path'] === null && trim((string) $content) === '') {
                 jsonResponse(['success' => false, 'message' => "Un fichier (multipart 'file' ou 'file_base64') est requis pour '$type'."], 422);
             }
+
+            // Détection / normalisation du format pour conserver la lisibilité
+            $parsedMeta = detectAndParseContent($type, is_string($content) ? $content : null, $dataFormat);
+            if ($parsedMeta['content_format'] === 'json' && is_string($parsedMeta['formatted_content'])) {
+                $content = $parsedMeta['formatted_content'];
+            }
+            if (!isset($metadataArr['detected_format'])) {
+                $metadataArr['detected_format'] = $parsedMeta['content_format'];
+            }
+            if (is_array($parsedMeta['structured_data']) && ($parsedMeta['structured_data']['kind'] ?? '') === 'table') {
+                $metadataArr['row_count'] = $parsedMeta['structured_data']['row_count'];
+                $metadataArr['columns'] = $parsedMeta['structured_data']['columns'];
+            }
+            $metadata = !empty($metadataArr)
+                ? json_encode($metadataArr, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+                : null;
 
             $stmt = $connexion->prepare(
                 'INSERT INTO instructions_queue

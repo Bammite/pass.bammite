@@ -64,10 +64,26 @@
           <input type="text" id="inst-title" name="title" maxlength="255" placeholder="Ex : Export utilisateurs, Script nettoyage...">
         </div>
 
+        <div class="field" id="format-group">
+          <label for="inst-data-format">Format des données</label>
+          <select id="inst-data-format" name="data_format" aria-describedby="format-hint">
+            <option value="auto">Détection automatique (recommandé)</option>
+            <option value="json">JSON (objet ou tableau)</option>
+            <option value="csv">CSV (virgule / point-virgule)</option>
+            <option value="tsv">TSV / Sortie SQL (tabulations)</option>
+            <option value="sql_table">Tableau SQL ASCII / Markdown (| col |)</option>
+            <option value="raw">Texte / Code brut (sans transformation)</option>
+          </select>
+          <span id="format-hint" class="hint">Conserve le format d'origine et prépare l'aperçu structuré lors de la récupération.</span>
+        </div>
+
         <div class="field" id="content-group">
-          <label for="inst-content" id="content-label">Contenu de l'instruction</label>
+          <div class="label-row">
+            <label for="inst-content" id="content-label">Contenu de l'instruction</label>
+            <button type="button" class="btn btn-secondary btn-xs" id="format-json-btn">Formater JSON</button>
+          </div>
           <textarea id="inst-content" name="content" rows="6" spellcheck="false" aria-describedby="content-hint"></textarea>
-          <span id="content-hint" class="hint">Saisissez votre requête SQL, script Python, commande, tableau JSON/CSV ou texte brut.</span>
+          <span id="content-hint" class="hint">Saisissez votre requête SQL, script Python, commande, tableau JSON/CSV/SQL ou texte brut.</span>
         </div>
 
         <div class="field" id="file-group" hidden>

@@ -265,6 +265,33 @@ button:focus-visible,
   word-break: break-all;
 }
 
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge-format {
+  background: #f6f8fa;
+  border-color: var(--border);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.5rem 0.75rem;
+}
+
+.cell-null {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.8rem;
+}
+
 .btn-primary {
   background: var(--primary);
   color: #fff;
