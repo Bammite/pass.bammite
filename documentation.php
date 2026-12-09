@@ -19,7 +19,7 @@ $spec = getPassDocumentationSpec($baseUrl);
     <div class="container topbar-inner">
       <div>
         <h1>Passerelle Bammite — Documentation</h1>
-        <p class="subtitle">Référence complète de l'API HTTPS (v<?= htmlspecialchars($spec['version']) ?>)</p>
+        <p class="subtitle">Guide complet API HTTPS &amp; intégration Agents (v<?= htmlspecialchars($spec['version']) ?>)</p>
       </div>
       <nav class="top-nav" aria-label="Navigation principale">
         <a href="index.php" class="btn btn-secondary btn-sm">File d'instructions</a>
@@ -36,20 +36,41 @@ $spec = getPassDocumentationSpec($baseUrl);
       <p><?= htmlspecialchars($spec['description']) ?></p>
       <ul>
         <li><strong>Endpoint de base :</strong> <code><?= htmlspecialchars($spec['base_endpoint']) ?></code></li>
-        <li><strong>Documentation via GET :</strong> <code>GET api.php?action=docs</code> (JSON) ou <code>GET api.php?action=docs&amp;format=md</code> (Markdown)</li>
+        <li><strong>Documentation machine (Agents) :</strong> <code>GET api.php?action=docs</code> (JSON) ou <code>GET api.php?action=docs&amp;format=md</code> (Markdown)</li>
         <li><strong>Authentification :</strong> <?= htmlspecialchars($spec['authentication']['mode']) ?></li>
         <li><strong>En-têtes acceptés :</strong> <code>X-API-KEY</code> ou <code>Authorization: Bearer &lt;cle&gt;</code></li>
       </ul>
+      <nav class="doc-toc" aria-label="Sommaire de la documentation">
+        <a href="#doc-workflow" class="btn btn-secondary btn-xs">Workflow Agent</a>
+        <a href="#doc-types" class="btn btn-secondary btn-xs">Types &amp; Formats</a>
+        <a href="#doc-schema" class="btn btn-secondary btn-xs">Schéma Item</a>
+        <a href="#doc-http" class="btn btn-secondary btn-xs">Codes HTTP</a>
+        <a href="#doc-endpoints" class="btn btn-secondary btn-xs">Endpoints (9)</a>
+        <a href="#doc-workers" class="btn btn-secondary btn-xs">Exemples Python / JS / PHP</a>
+      </nav>
     </section>
 
-    <section class="card" aria-labelledby="doc-types">
-      <h2 id="doc-types">Types d'instructions supportés</h2>
-      <div tabindex="0" role="region" aria-labelledby="doc-types" class="table-wrapper">
+    <section class="card" id="doc-workflow" aria-labelledby="doc-workflow-h">
+      <h2 id="doc-workflow-h">Cycle de vie pour un Agent / Worker</h2>
+      <ol class="doc-steps">
+        <?php foreach ($spec['agent_workflow'] as $step): ?>
+          <li>
+            <strong><?= htmlspecialchars($step['name']) ?> :</strong>
+            <?= htmlspecialchars($step['description']) ?>
+          </li>
+        <?php endforeach; ?>
+      </ol>
+    </section>
+
+    <section class="card" id="doc-types" aria-labelledby="doc-types-h">
+      <h2 id="doc-types-h">Types d'instructions &amp; Options <code>data_format</code></h2>
+      <div tabindex="0" role="region" aria-labelledby="doc-types-h" class="table-wrapper">
         <table>
           <thead>
             <tr>
               <th>Type</th>
               <th>Payload attendu</th>
+              <th>Lecture recommandée</th>
               <th>Description</th>
             </tr>
           </thead>
@@ -58,7 +79,36 @@ $spec = getPassDocumentationSpec($baseUrl);
               <tr>
                 <th scope="row"><code><?= htmlspecialchars($t['type']) ?></code></th>
                 <td><?= htmlspecialchars($t['payload']) ?></td>
+                <td><?= htmlspecialchars($t['how_to_read']) ?></td>
                 <td><?= htmlspecialchars($t['description']) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+      <h3>Formats de données (<code>data_format</code>)</h3>
+      <ul>
+        <?php foreach ($spec['data_formats'] as $fmt => $desc): ?>
+          <li><code><?= htmlspecialchars($fmt) ?></code> : <?= htmlspecialchars($desc) ?></li>
+        <?php endforeach; ?>
+      </ul>
+    </section>
+
+    <section class="card" id="doc-schema" aria-labelledby="doc-schema-h">
+      <h2 id="doc-schema-h">Schéma de l'objet <code>item</code> retourné</h2>
+      <div tabindex="0" role="region" aria-labelledby="doc-schema-h" class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Champ</th>
+              <th>Type &amp; Rôle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($spec['item_schema'] as $field => $desc): ?>
+              <tr>
+                <th scope="row"><code><?= htmlspecialchars($field) ?></code></th>
+                <td><?= htmlspecialchars($desc) ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>
@@ -66,8 +116,30 @@ $spec = getPassDocumentationSpec($baseUrl);
       </div>
     </section>
 
-    <section class="card" aria-labelledby="doc-endpoints">
-      <h2 id="doc-endpoints">Endpoints disponibles</h2>
+    <section class="card" id="doc-http" aria-labelledby="doc-http-h">
+      <h2 id="doc-http-h">Codes de réponse HTTP</h2>
+      <div tabindex="0" role="region" aria-labelledby="doc-http-h" class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Signification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($spec['http_status_codes'] as $st): ?>
+              <tr>
+                <th scope="row"><code><?= (int) $st['code'] ?></code></th>
+                <td><?= htmlspecialchars($st['meaning']) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="doc-endpoints" aria-labelledby="doc-endpoints-h">
+      <h2 id="doc-endpoints-h">Endpoints disponibles</h2>
       <div class="doc-endpoints-list">
         <?php foreach ($spec['endpoints'] as $ep): ?>
           <article class="doc-endpoint" id="ep-<?= htmlspecialchars($ep['id']) ?>">
@@ -108,6 +180,25 @@ $spec = getPassDocumentationSpec($baseUrl);
             <?php endif; ?>
 
             <pre><code><?= htmlspecialchars($ep['example_curl']) ?></code></pre>
+
+            <?php if (isset($ep['example_response'])): ?>
+              <details>
+                <summary>Voir exemple de réponse</summary>
+                <pre><code><?= htmlspecialchars(is_string($ep['example_response']) ? $ep['example_response'] : json_encode($ep['example_response'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?></code></pre>
+              </details>
+            <?php endif; ?>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
+
+    <section class="card" id="doc-workers" aria-labelledby="doc-workers-h">
+      <h2 id="doc-workers-h">Exemples complets d'intégration Worker / Agent</h2>
+      <div class="doc-endpoints-list">
+        <?php foreach ($spec['worker_examples'] as $lang => $code): ?>
+          <article class="doc-endpoint">
+            <h3><?= htmlspecialchars(ucfirst($lang)) ?></h3>
+            <pre><code><?= htmlspecialchars($code) ?></code></pre>
           </article>
         <?php endforeach; ?>
       </div>
